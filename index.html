@@ -131,6 +131,7 @@ header{padding-top:env(safe-area-inset-top)}header .wrap{display:flex;align-item
 .vbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}.vbar .bar{height:10px}.vbar .bar i{background:var(--ok)}
 .band #bk{background:#fff;color:#17193a;border-color:#fff}.vday h3::first-letter{text-transform:uppercase}.vday h3{margin:18px 0 8px;font-size:17px;color:var(--mute)}.ventry{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;margin-bottom:8px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok)}
 .nsteps{margin:0 0 6px;padding-left:22px}.nsteps li{margin:0 0 12px;line-height:1.5}.nsteps li::marker{color:var(--gold,#d9bb80);font-family:var(--serif,serif);font-weight:700;font-size:1.15em}.nsteps i{color:var(--mute)}
+.bkcard{border-color:rgba(217,187,128,.45)!important;background:linear-gradient(180deg,rgba(217,187,128,.10),transparent),var(--card)!important}
 .wd.flash{animation:wdf 1.6s ease-out 2}@keyframes wdf{30%{box-shadow:0 0 0 3px var(--gold,#d9bb80)}}
 .ventry small{display:block;color:var(--mute);font-style:italic;margin-top:2px}.vstar{color:#e0a800;font-size:22px;line-height:1}
 .gstat{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:16px}.gstat b{font-size:22px}
@@ -1404,7 +1405,7 @@ let S=blank();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
 function migrate(){if(S.lettersV!==2){S.letters=(S.letters||[]).map(i=>[5,10,15,20][i]).filter(Boolean);S.lettersV=2}}migrate();
 let docRef=null,saveT=null;
-function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{snapSoon()}catch(e){}
  clearTimeout(saveT);saveT=setTimeout(()=>{if(docRef)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})},800)}
 const dayStr=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function addMinutes(m){const t=dayStr();if(S.today.d!==t)S.today={d:t,min:0};S.today.min+=m;
@@ -2725,13 +2726,14 @@ function progView(startTab){
  hush();const m=document.createElement("div");m.className="modal";m.style.zIndex="40";
  m.innerHTML=`<div class="card" style="max-width:560px"><h2>Mi progreso</h2>
   <p class="muted" style="margin:0 0 12px">Tu progreso vive en este teléfono. Guarda tu código antes de borrar la app, cambiar de teléfono o reinstalarla: con él lo recuperas todo.</p>
-  <div class="seg"><button data-pt="save">Guardar</button><button data-pt="load">Recuperar</button></div><div id="ptz"></div>
+  <div class="seg"><button data-pt="save">Guardar</button><button data-pt="load">Recuperar</button><button data-pt="copies">Copias automáticas</button></div><div id="ptz"></div>
   <div class="row"><button class="btn2" id="ptc">Cerrar</button></div></div>`;
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector("#ptc").onclick=()=>m.remove();
  const z=m.querySelector("#ptz");
  const tab=async t=>{m.querySelectorAll("[data-pt]").forEach(b=>b.classList.toggle("on",b.dataset.pt===t));
+  if(t==="copies"){await copiesHTML(z);return}
   if(t==="save"){z.innerHTML=`<p class="muted">Preparando tu código…</p>`;const code=await progCode(),n=doneCount();
-   S.lastBackup=dayStr();save();
+   S.lastBackup=dayStr();S.lastBackupT=Date.now();save();
    z.innerHTML=`<p style="margin:0 0 8px"><b>Tu código</b> (${n} ${n===1?"lección":"lecciones"}, ${gTotal()} estrellas, ${vicKnown()} palabras):</p>
     <textarea class="inp" id="ptx" readonly rows="4" style="font-size:12px;font-family:ui-monospace,monospace;word-break:break-all">${esc(code)}</textarea>
     <div class="row"><button class="btn" id="ptsh">Enviar a WhatsApp o Notas</button><button class="btn2" id="ptcp">Copiar</button></div>
@@ -2745,6 +2747,35 @@ function progView(startTab){
     S=Object.assign(blank(),d,{opened:true});save();out.textContent="¡Progreso recuperado! Recargando…";setTimeout(()=>location.reload(),700)}}};
  m.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>tab(b.dataset.pt));tab(startTab||"save");
 }
+
+/* ---------- COPIAS AUTOMÁTICAS DEL PROGRESO (en el teléfono, sin cuenta) ---------- */
+const progN=o=>Object.keys((o&&o.done)||{}).length;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("jyf-copias",1);r.onupgradeneeded=()=>r.result.createObjectStore("snaps");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function snapAll(){try{const db=await idb();return await new Promise(res=>{const out=[],tx=db.transaction("snaps","readonly"),st=tx.objectStore("snaps"),cur=st.openCursor();cur.onsuccess=()=>{const c=cur.result;if(c){out.push(c.value);c.continue()}else res(out)};cur.onerror=()=>res(out)})}catch(e){return[]}}
+let snapT=null;
+function snapSoon(){clearTimeout(snapT);snapT=setTimeout(snapNow,2500)}
+async function snapNow(){if(!progN(S)&&!S.opened)return;const data=JSON.parse(JSON.stringify(S)),rec={d:dayStr(),t:Date.now(),n:progN(S),st:(S.games&&S.games.best)?Object.keys(S.games.best).length:0,data};
+ try{localStorage.setItem(KEY+"_copia",JSON.stringify(rec))}catch(e){}
+ try{const db=await idb(),tx=db.transaction("snaps","readwrite"),st=tx.objectStore("snaps");st.put(rec,rec.d);
+  const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])});keys.sort().slice(0,-14).forEach(k=>st.delete(k))}catch(e){}}
+async function bestCopy(){const list=await snapAll();try{const l=JSON.parse(localStorage.getItem(KEY+"_copia")||"null");if(l)list.push(l)}catch(e){}
+ return list.filter(x=>x&&x.data).sort((a,b)=>b.n-a.n||b.t-a.t)[0]||null}
+const fmtC=t=>{try{return new Date(t).toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})}catch(e){return ""}};
+async function checkRecover(){try{const b=await bestCopy();if(!b||b.n<=progN(S)||S.ignoreCopy===b.t)return;
+ const m=document.createElement("div");m.className="modal";m.style.zIndex="45";
+ m.innerHTML=`<div class="card" style="max-width:520px"><span class="tag">Copia automática</span><h2 style="margin-top:10px">Encontré tu progreso</h2><p>Parece que la app perdió tu progreso, pero guardé una copia automática del <b>${esc(fmtC(b.t))}</b>: <b>${b.n} ${b.n===1?"lección terminada":"lecciones terminadas"}</b>.</p><div class="row"><button class="btn" id="cr1">Recuperar mi progreso</button><button class="btn2" id="cr0">No, gracias</button></div></div>`;
+ document.body.appendChild(m);
+ m.querySelector("#cr1").onclick=()=>{S=Object.assign(blank(),b.data,{opened:true});save();m.remove();location.reload()};
+ m.querySelector("#cr0").onclick=()=>{S.ignoreCopy=b.t;save();m.remove()}}catch(e){}}
+async function copiesHTML(z){const list=(await snapAll()).sort((a,b)=>b.t-a.t);
+ z.innerHTML=list.length?`<p class="muted" style="margin:0 0 10px">La app guarda sola una copia de tu progreso cada día (las últimas 2 semanas), aquí en tu teléfono. Si algo sale mal, vuelve a una de ellas.</p>${list.map((x,i)=>`<div class="lrow" style="margin-bottom:8px"><span class="t">${esc(fmtC(x.t))}<small>${x.n} ${x.n===1?"lección":"lecciones"}</small></span><button class="btn2" data-cp="${i}" style="min-height:38px">Volver aquí</button></div>`).join("")}<p class="muted" style="font-size:14px">Ojo: si borras la app del iPhone, estas copias se borran con ella. Para eso sirve « Guardar » (el código por WhatsApp).</p>`
+  :`<p class="muted">Todavía no hay copias automáticas. Se crean solas mientras usas la app.</p>`;
+ z.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const x=list[+b.dataset.cp];if(!confirm(`¿Volver a tu progreso del ${fmtC(x.t)} (${x.n} lecciones)?`))return;S=Object.assign(blank(),x.data,{opened:true});save();location.reload()})}
+/* aviso semanal: mandar el código a Vincent (copia fuera del teléfono) */
+function backupDue(){if(!doneCount()&&!gTotal())return false;const now=Date.now(),last=S.lastBackupT||(S.lastBackup?Date.parse(S.lastBackup):0);if(S.bkSnooze&&now<S.bkSnooze)return false;return !last||now-last>7*864e5}
+function backupCard(){return backupDue()?`<section class="wrap sec" style="padding-bottom:0"><div class="card bkcard"><h3 style="margin:0 0 4px">Guarda tu progreso de la semana</h3><p class="muted" style="margin:0 0 10px">${S.lastBackup?"Tu última copia en WhatsApp es del "+esc(S.lastBackup)+".":"Todavía no tienes una copia fuera del teléfono."} Un toque y se lo mandas a Vincent: si algo le pasa a tu teléfono, lo recuperas todo.</p><div class="row" style="margin:0"><button class="btn" id="bkgo">Guardar ahora</button><button class="btn2" id="bklt">Luego</button></div></div></section>`:""}
+function bindBackupCard(){const g=$("#bkgo");if(!g)return;g.onclick=()=>progView("save");$("#bklt").onclick=()=>{S.bkSnooze=Date.now()+2*864e5;save();const c=$(".bkcard");if(c)c.closest("section").remove()}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 
 /* ---------- AVISO: nuevo diseño e ícono (se muestra una sola vez) ---------- */
 const NEWS_ID="da-nuit-2";
@@ -2798,6 +2829,7 @@ function home(){
     <p style="font-size:14px;margin:12px 0 0">Dificultad: ${S.diff>=.65?"alta (escribes las respuestas)":S.diff<.3?"con ayuda (menos opciones)":"normal"}</p>
    </div></div>
   </div></section>
+  ${backupCard()}
   ${todayCards()}
   <section class="wrap sec" style="padding-bottom:0"><div class="card" style="border-color:var(--rose)"><span class="tag" style="background:var(--rose);color:#fff">Mensajito del día de Vincent</span><p class="cq" style="margin:10px 0 2px">${esc(dailyMsg().t)}</p><p class="muted" style="margin:0 0 10px">${esc(dailyMsg().es)}</p><button class="play" data-say="${esc(dailyMsg().t)}">Escuchar</button></div></section>
   <section class="wrap sec" style="padding-bottom:0"><div class="card tbox"><h2 style="margin:0 0 6px">Dile algo a Vincent en francés</h2><p class="muted" style="margin:0 0 10px">Escribe en español lo que le quieres decir: te doy la traducción, la explicación y otras maneras de decirlo.</p><div class="row" style="margin:0"><input class="inp" id="hq" placeholder="Ej.: Te extraño mucho" style="flex:1 1 240px"><button class="btn" id="hgo">Traducir</button></div></div></section>
@@ -2817,7 +2849,7 @@ function home(){
   </section>`;
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(LBY[b.dataset.l]));
  mountHero();bindExRows();bindPreRows();
- $("#rv").onclick=review;$("#tc").onclick=carnet;$("#tm").onclick=gamesView;$("#tst").onclick=storiesView;$("#tvi").onclick=vicView;save();wodFlash();$("#tl").onclick=lettersView;$("#tf").onclick=calView;
+ $("#rv").onclick=review;$("#tc").onclick=carnet;$("#tm").onclick=gamesView;$("#tst").onclick=storiesView;$("#tvi").onclick=vicView;save();wodFlash();bindBackupCard();$("#tl").onclick=lettersView;$("#tf").onclick=calView;
  const hgo=()=>translateView($("#hq").value.trim());$("#hgo").onclick=hgo;$("#hq").onkeydown=e=>{if(e.key==="Enter")hgo()};app.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>eventView(b.dataset.ev));bindNote();
  const mt=$("#mt");if(mt)mt.onclick=miniTest;
 }
@@ -2968,7 +3000,7 @@ $("#home").onclick=home;$("#gear").onclick=settings;$("#giftb").onclick=gift;$("
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$(".modal");if(m)m.remove()}});
 
 /* ---------- ARRANQUE ---------- */
-home();if(!S.opened)gift();else{celebrate();goShortcut();setTimeout(()=>{if(!new URL(location.href).searchParams.get("ir")&&!$(".modal"))newsView()},900)}
+setTimeout(checkRecover,1200);home();if(!S.opened)gift();else{celebrate();goShortcut();setTimeout(()=>{if(!new URL(location.href).searchParams.get("ir")&&!$(".modal"))newsView()},900)}
 try{fetch("voice/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==="object"){VOICE=j;if(Object.keys(VOICE).length&&$("#hero")&&$("#gift").hidden)home()}}).catch(()=>{})}catch(e){}
 (()=>{
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
