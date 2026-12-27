@@ -71,7 +71,11 @@ open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(s)
 # 5. Manifeste et service worker (hors ligne, mises à jour récupérées dès qu'il y a internet)
 json.dump({"name": "Jeniffer y el francés", "short_name": "Jen y el francés", "lang": "es",
            "start_url": "./", "scope": "./", "display": "standalone",
-           "background_color": "#1f3c99", "theme_color": "#1f3c99",
+           "background_color": "#0a0e22", "theme_color": "#0a0e22",
+           "shortcuts": [{"name": "Juegos", "short_name": "Juegos", "url": "./?ir=juegos", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+                         {"name": "Historias de nosotros", "short_name": "Historias", "url": "./?ir=historias", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+                         {"name": "Mi caja de victorias", "short_name": "Victorias", "url": "./?ir=victorias", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+                         {"name": "Palabra del día", "short_name": "Palabra", "url": "./?ir=palabra", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}],
            "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                      {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
                      {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
