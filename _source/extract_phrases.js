@@ -13,6 +13,8 @@ window.__PH=()=>{const out=[],seen=new Set();const add=(t,c,w)=>{t=String(t||"")
  BDAYS.forEach(b=>add(b[0],"perso","Su cumpleaños (otras versiones)"));
  Object.values(SPECIAL).forEach(x=>add(x.t,"perso",x.ti));
  DAILY.forEach(d=>add(d[0],"jour","Mensajito del día"));
+ STORIES.forEach(st=>st.s.forEach((f,i)=>add(f[0],"histoires",st.ti+" · frase "+(i+1))));
+ GSUR.forEach((g,i)=>add(g.fr,"juegos","Sorpresa de los juegos "+(i+1)));GNOS.forEach(q=>{add(q.q,"juegos","Quiz Nous deux · pregunta");add(q.o[0],"juegos","Quiz Nous deux · respuesta")});
  Object.entries(PRE).forEach(([l,x])=>{x.co.docs.forEach(d=>add(d.say,"examen","Pre-examen "+l+" · "+d.ti));add(x.pe.model,"examen","Pre-examen "+l+" · modelo escrito");add(x.po.model,"examen","Pre-examen "+l+" · modelo oral")});
  Object.entries(EXAMS).forEach(([l,x])=>x.co.docs.forEach(d=>add(d.say,"examen","Examen "+l+" · "+d.ti)));
  NOTES.forEach((st,i)=>st.forEach(n=>add(n.t,"notes","Mensajito (etapa "+(i+1)+")")));
