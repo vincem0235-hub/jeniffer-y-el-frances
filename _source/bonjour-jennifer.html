@@ -2738,14 +2738,14 @@ function progView(startTab){
 }
 
 /* ---------- AVISO: nuevo diseño e ícono (se muestra una sola vez) ---------- */
-const NEWS_ID="da-nuit-1";
+const NEWS_ID="da-nuit-2";
 function newsView(force){
  if(!force&&(!S.opened||S.news===NEWS_ID))return;
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const m=document.createElement("div");m.className="modal";m.style.zIndex="35";
  m.innerHTML=`<div class="card news" style="max-width:560px;max-height:88vh;overflow:auto">
   <span class="tag">Novedad</span><h2 style="margin-top:10px">Tu app tiene un nuevo diseño 🌙</h2>
-  <p class="muted" style="margin:0 0 14px">Vincent le dio a tu app un estilo nuevo, « Noche estrellada », y un ícono nuevo: una luna dorada con un corazón. Los colores ya cambiaron solos. ${ios?"Para ver el ícono nuevo en tu iPhone hay que instalar la app otra vez, sin perder nada si sigues estos pasos en orden:":"Para ver el ícono nuevo, sigue estos pasos en orden:"}</p>
+  <p class="muted" style="margin:0 0 14px">Vincent le dio a tu app un estilo nuevo, « Noche estrellada », y un ícono nuevo: dos burbujas, « Bonjour » y « ¡Hola! », con un corazón. Los colores ya cambiaron solos. ${ios?"Para ver el ícono nuevo en tu iPhone hay que instalar la app otra vez, sin perder nada si sigues estos pasos en orden:":"Para ver el ícono nuevo, sigue estos pasos en orden:"}</p>
   <ol class="nsteps">
    <li><b>Guarda tu progreso.</b> Toca el botón de abajo y envíale el mensaje a Vincent por WhatsApp. <i>Espera a que él te confirme que lo recibió.</i></li>
    <li><b>Borra el ícono viejo.</b> En la pantalla de inicio, mantén el dedo sobre el ícono → <b>Eliminar app</b>.</li>
