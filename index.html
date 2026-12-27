@@ -1554,8 +1554,8 @@ function gift(){
    <p>Cada lección termina con un mensajito mío. Mon cœur, babe, mi amor: te amo en los tres idiomas.</p>
    <p class="sig">— Vincent</p>
   </div>
-  <div class="row" style="justify-content:center"><button class="btn" id="gs">Empezar a aprender francés</button><button class="btn2" id="gl">Escuchar en francés</button>${vBtn(GIFT_FR)}</div>`;
-  $("#gl").onclick=()=>{hush();say(GIFT_FR,"fr").catch(()=>{})};bindV($("#gift"));
+  <div class="row" style="justify-content:center"><button class="btn" id="gs">Empezar a aprender francés</button><button class="btn2" id="gl">Escuchar en francés</button>${vBtn(GIFT_FR)}</div>${!S.opened&&!Object.keys(S.done||{}).length?`<p style="text-align:center;margin:14px 0 0"><button class="btn2" id="grec" style="min-height:38px;font-size:14px">¿Reinstalaste la app? Recuperar mi progreso</button></p>`:""}`;
+  $("#gl").onclick=()=>{hush();say(GIFT_FR,"fr").catch(()=>{})};bindV($("#gift"));if($("#grec"))$("#grec").onclick=()=>progView("load");
   $("#gs").onclick=()=>{hush();g.hidden=true;S.opened=true;save();home()};
   $("#gs").focus();
  }
@@ -2711,6 +2711,40 @@ function vicView(){
 }
 function vicLatest(){vicCheck();const l=S.vic.log;return l.length?l[l.length-1]:null}
 
+/* ---------- GUARDAR / RECUPERAR MI PROGRESO (sin cuenta: un código que ella guarda) ---------- */
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function progCode(){const raw=new TextEncoder().encode(JSON.stringify(S));
+ try{if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());return "JYF1."+b64e(z)}}catch(e){}
+ return "JYF0."+b64e(raw)}
+async function progRead(code){const m=String(code).replace(/\s+/g,"").match(/JYF([01])\.([A-Za-z0-9+/=]+)/);if(!m)throw new Error("code");
+ let bytes=b64d(m[2]);if(m[1]==="1"){if(!window.DecompressionStream)throw new Error("old");bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())}
+ const d=JSON.parse(new TextDecoder().decode(bytes));if(!d||typeof d!=="object"||!("done" in d))throw new Error("data");return d}
+function progView(startTab){
+ hush();const m=document.createElement("div");m.className="modal";m.style.zIndex="40";
+ m.innerHTML=`<div class="card" style="max-width:560px"><h2>Mi progreso</h2>
+  <p class="muted" style="margin:0 0 12px">Tu progreso vive en este teléfono. Guarda tu código antes de borrar la app, cambiar de teléfono o reinstalarla: con él lo recuperas todo.</p>
+  <div class="seg"><button data-pt="save">Guardar</button><button data-pt="load">Recuperar</button></div><div id="ptz"></div>
+  <div class="row"><button class="btn2" id="ptc">Cerrar</button></div></div>`;
+ document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector("#ptc").onclick=()=>m.remove();
+ const z=m.querySelector("#ptz");
+ const tab=async t=>{m.querySelectorAll("[data-pt]").forEach(b=>b.classList.toggle("on",b.dataset.pt===t));
+  if(t==="save"){z.innerHTML=`<p class="muted">Preparando tu código…</p>`;const code=await progCode(),n=doneCount();
+   S.lastBackup=dayStr();save();
+   z.innerHTML=`<p style="margin:0 0 8px"><b>Tu código</b> (${n} ${n===1?"lección":"lecciones"}, ${gTotal()} estrellas, ${vicKnown()} palabras):</p>
+    <textarea class="inp" id="ptx" readonly rows="4" style="font-size:12px;font-family:ui-monospace,monospace;word-break:break-all">${esc(code)}</textarea>
+    <div class="row"><button class="btn" id="ptsh">Enviar a WhatsApp o Notas</button><button class="btn2" id="ptcp">Copiar</button></div>
+    <p class="muted" style="font-size:14px;margin:10px 0 0">Consejo: mándatelo por WhatsApp (o a Vincent). Cuando reinstales la app, toca « Recuperar » y pega el código.</p><p id="ptm" class="muted"></p>`;
+   const msg=`Mi progreso en « Jeniffer y el francés » (${dayStr()}). Para recuperarlo: Ajustes → Mi progreso → Recuperar.\n${code}`;
+   z.querySelector("#ptsh").onclick=async()=>{try{if(navigator.share){await navigator.share({title:"Mi progreso",text:msg});return}}catch(e){if(e&&e.name==="AbortError")return}location.href="https://wa.me/?text="+encodeURIComponent(msg)};
+   z.querySelector("#ptcp").onclick=async()=>{const ta=z.querySelector("#ptx");try{await navigator.clipboard.writeText(code)}catch(e){ta.select();document.execCommand("copy")}z.querySelector("#ptm").textContent="Copiado ✓"}}
+  else{z.innerHTML=`<p style="margin:0 0 8px">Pega aquí tu código (puedes pegar el mensaje entero):</p><textarea class="inp" id="pti" rows="4" placeholder="JYF1.…" style="font-size:13px"></textarea><div class="row"><button class="btn" id="ptl">Recuperar mi progreso</button></div><p id="ptm" class="muted"></p>`;
+   z.querySelector("#ptl").onclick=async()=>{const out=z.querySelector("#ptm");let d;try{d=await progRead(z.querySelector("#pti").value)}catch(e){out.textContent=e.message==="old"?"Este teléfono es demasiado antiguo para leer este código: actualiza iOS e inténtalo otra vez.":"No reconozco este código. Copia el mensaje completo, empieza por « JYF ».";return}
+    const n=Object.keys(d.done||{}).length;if(!confirm(`Encontré tu progreso: ${n} ${n===1?"lección terminada":"lecciones terminadas"}. ¿Reemplazar el progreso de este teléfono por este?`))return;
+    S=Object.assign(blank(),d,{opened:true});save();out.textContent="¡Progreso recuperado! Recargando…";setTimeout(()=>location.reload(),700)}}};
+ m.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>tab(b.dataset.pt));tab(startTab||"save");
+}
+
 /* raccourcis de l'icône (appui long) : ?ir=juegos | historias | victorias | palabra */
 function goShortcut(){try{const u=new URL(location.href),k=u.searchParams.get("ir");if(!k||!S.opened)return;u.searchParams.delete("ir");history.replaceState(null,"",u.pathname+(u.search||""));
  if(k==="juegos")gamesView();else if(k==="historias")storiesView();else if(k==="victorias")vicView();else if(k==="palabra"){window.__wodFlash=Date.now();wodFlash()}}catch(e){}}
@@ -2893,11 +2927,13 @@ function settings(){
   <b>Ejercicios con micrófono</b>${seg("noMic",[["false","Activados"],["true","Desactivados"]])}
   <p class="muted" style="font-size:14px">${dict?"El micrófono está disponible en esta ventana.":"El micrófono no está disponible en esta ventana: los ejercicios orales se vuelven dictados."}</p>
   ${Object.keys(VOICE).length?`<b>Voz de Vincent</b><p class="muted" style="font-size:14px;margin:4px 0 8px">${Object.keys(VOICE).length} frases grabadas. Descárgalas para escucharlas sin internet.</p><div class="row" style="margin:0 0 14px"><button class="btn2" id="vdl">Descargar la voz de Vincent</button></div>`:""}
+  <b>Mi progreso</b><p class="muted" style="font-size:14px;margin:4px 0 8px">${S.lastBackup?"Último código guardado: "+esc(S.lastBackup)+".":"Todavía no guardaste tu código."} Guárdalo antes de borrar o reinstalar la app.</p><div class="row" style="margin:0 0 14px"><button class="btn2" id="pgs">Guardar mi progreso</button><button class="btn2" id="pgl">Recuperar mi progreso</button></div>
   <div class="row"><button class="btn2" id="rg">Ver mi regalo otra vez</button><button class="btn" id="cl">Cerrar</button></div></div>`;
  document.body.appendChild(m);
  m.onclick=e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=b.dataset.v==="true";save();m.remove();settings()}else if(e.target===m)m.remove()};
  m.querySelector("#cl").onclick=()=>m.remove();
  m.querySelector("#rg").onclick=()=>{m.remove();gift()};
+ m.querySelector("#pgs").onclick=()=>{m.remove();progView("save")};m.querySelector("#pgl").onclick=()=>{m.remove();progView("load")};
  const vdl=m.querySelector("#vdl");if(vdl)vdl.onclick=async()=>{vdl.disabled=true;const f=[...new Set(Object.values(VOICE))];let n=0;for(const x of f){try{await fetch("voice/"+x)}catch(e){}n++;vdl.textContent=`Descargando… ${n}/${f.length}`}vdl.textContent="¡Listo! Funciona sin internet"};
 }
 $("#home").onclick=home;$("#gear").onclick=settings;$("#giftb").onclick=gift;$("#trb").onclick=()=>translateView();
