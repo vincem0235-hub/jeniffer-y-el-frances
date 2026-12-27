@@ -123,6 +123,7 @@ header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top
 .vtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}.vt{display:flex;flex-direction:column;gap:4px;border-color:var(--ok)}.vt b{font-size:32px;color:var(--ok)}.vt span{color:var(--mute);font-size:15px}
 .vbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}.vbar .bar{height:10px}.vbar .bar i{background:var(--ok)}
 .band #bk{background:#fff;color:#17193a;border-color:#fff}.vday h3::first-letter{text-transform:uppercase}.vday h3{margin:18px 0 8px;font-size:17px;color:var(--mute)}.ventry{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;margin-bottom:8px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok)}
+.nsteps{margin:0 0 6px;padding-left:22px}.nsteps li{margin:0 0 12px;line-height:1.5}.nsteps li::marker{color:var(--gold,#d9bb80);font-family:var(--serif,serif);font-weight:700;font-size:1.15em}.nsteps i{color:var(--mute)}
 .wd.flash{animation:wdf 1.6s ease-out 2}@keyframes wdf{30%{box-shadow:0 0 0 3px var(--gold,#d9bb80)}}
 .ventry small{display:block;color:var(--mute);font-style:italic;margin-top:2px}.vstar{color:#e0a800;font-size:22px;line-height:1}
 .gstat{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:16px}.gstat b{font-size:22px}
@@ -2736,6 +2737,33 @@ function progView(startTab){
  m.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>tab(b.dataset.pt));tab(startTab||"save");
 }
 
+/* ---------- AVISO: nuevo diseño e ícono (se muestra una sola vez) ---------- */
+const NEWS_ID="da-nuit-1";
+function newsView(force){
+ if(!force&&(!S.opened||S.news===NEWS_ID))return;
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const m=document.createElement("div");m.className="modal";m.style.zIndex="35";
+ m.innerHTML=`<div class="card news" style="max-width:560px;max-height:88vh;overflow:auto">
+  <span class="tag">Novedad</span><h2 style="margin-top:10px">Tu app tiene un nuevo diseño 🌙</h2>
+  <p class="muted" style="margin:0 0 14px">Vincent le dio a tu app un estilo nuevo, « Noche estrellada », y un ícono nuevo: una luna dorada con un corazón. Los colores ya cambiaron solos. ${ios?"Para ver el ícono nuevo en tu iPhone hay que instalar la app otra vez, sin perder nada si sigues estos pasos en orden:":"Para ver el ícono nuevo, sigue estos pasos en orden:"}</p>
+  <ol class="nsteps">
+   <li><b>Guarda tu progreso.</b> Toca el botón de abajo y envíale el mensaje a Vincent por WhatsApp. <i>Espera a que él te confirme que lo recibió.</i></li>
+   <li><b>Borra el ícono viejo.</b> En la pantalla de inicio, mantén el dedo sobre el ícono → <b>Eliminar app</b>.</li>
+   <li><b>Instala la app otra vez.</b> Abre el enlace en <b>Safari</b> → botón <b>Compartir</b> (el cuadrado con la flecha) → <b>Agregar a pantalla de inicio</b> → <b>Agregar</b>.</li>
+   <li><b>Recupera tu progreso.</b> Abre la app nueva → toca la caja de regalo → <b>« ¿Reinstalaste la app? Recuperar mi progreso »</b> → pega el mensaje → <b>Recuperar</b>.</li>
+  </ol>
+  <p class="muted" style="font-size:14px;margin:6px 0 0">Enlace: <span style="word-break:break-all">${esc(location.origin+location.pathname)}</span></p>
+  <div class="row"><button class="btn" id="nwsv">1. Guardar mi progreso ahora</button><button class="btn2" id="nwcp">Copiar el enlace</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn2" id="nwok">Ya lo hice</button><button class="btn2" id="nwlt">Más tarde</button></div>
+  <p class="muted" style="font-size:13px;margin:10px 0 0">Puedes volver a ver estos pasos en <b>Ajustes</b>.</p></div>`;
+ document.body.appendChild(m);
+ const done=()=>{S.news=NEWS_ID;save();m.remove()};
+ m.querySelector("#nwsv").onclick=()=>{S.news=NEWS_ID;save();m.remove();progView("save")};
+ m.querySelector("#nwok").onclick=done;
+ m.querySelector("#nwlt").onclick=()=>{m.remove()};
+ m.querySelector("#nwcp").onclick=async e=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);e.target.textContent="Enlace copiado ✓"}catch(x){prompt("Copia el enlace:",u)}};
+}
+
 /* raccourcis de l'icône (appui long) : ?ir=juegos | historias | victorias | palabra */
 function goShortcut(){try{const u=new URL(location.href),k=u.searchParams.get("ir");if(!k||!S.opened)return;u.searchParams.delete("ir");history.replaceState(null,"",u.pathname+(u.search||""));
  if(k==="juegos")gamesView();else if(k==="historias")storiesView();else if(k==="victorias")vicView();else if(k==="palabra"){window.__wodFlash=Date.now();wodFlash()}}catch(e){}}
@@ -2918,20 +2946,20 @@ function settings(){
   <b>Ejercicios con micrófono</b>${seg("noMic",[["false","Activados"],["true","Desactivados"]])}
   <p class="muted" style="font-size:14px">${dict?"El micrófono está disponible en esta ventana.":"El micrófono no está disponible en esta ventana: los ejercicios orales se vuelven dictados."}</p>
   ${Object.keys(VOICE).length?`<b>Voz de Vincent</b><p class="muted" style="font-size:14px;margin:4px 0 8px">${Object.keys(VOICE).length} frases grabadas. Descárgalas para escucharlas sin internet.</p><div class="row" style="margin:0 0 14px"><button class="btn2" id="vdl">Descargar la voz de Vincent</button></div>`:""}
-  <b>Mi progreso</b><p class="muted" style="font-size:14px;margin:4px 0 8px">${S.lastBackup?"Último código guardado: "+esc(S.lastBackup)+".":"Todavía no guardaste tu código."} Guárdalo antes de borrar o reinstalar la app.</p><div class="row" style="margin:0 0 14px"><button class="btn2" id="pgs">Guardar mi progreso</button><button class="btn2" id="pgl">Recuperar mi progreso</button></div>
+  <b>Mi progreso</b><p class="muted" style="font-size:14px;margin:4px 0 8px">${S.lastBackup?"Último código guardado: "+esc(S.lastBackup)+".":"Todavía no guardaste tu código."} Guárdalo antes de borrar o reinstalar la app.</p><div class="row" style="margin:0 0 14px"><button class="btn2" id="pgs">Guardar mi progreso</button><button class="btn2" id="pgl">Recuperar mi progreso</button><button class="btn2" id="pgn">Cómo poner el ícono nuevo</button></div>
   <div class="row"><button class="btn2" id="rg">Ver mi regalo otra vez</button><button class="btn" id="cl">Cerrar</button></div></div>`;
  document.body.appendChild(m);
  m.onclick=e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=b.dataset.v==="true";save();m.remove();settings()}else if(e.target===m)m.remove()};
  m.querySelector("#cl").onclick=()=>m.remove();
  m.querySelector("#rg").onclick=()=>{m.remove();gift()};
- m.querySelector("#pgs").onclick=()=>{m.remove();progView("save")};m.querySelector("#pgl").onclick=()=>{m.remove();progView("load")};
+ m.querySelector("#pgs").onclick=()=>{m.remove();progView("save")};m.querySelector("#pgl").onclick=()=>{m.remove();progView("load")};m.querySelector("#pgn").onclick=()=>{m.remove();newsView(true)};
  const vdl=m.querySelector("#vdl");if(vdl)vdl.onclick=async()=>{vdl.disabled=true;const f=[...new Set(Object.values(VOICE))];let n=0;for(const x of f){try{await fetch("voice/"+x)}catch(e){}n++;vdl.textContent=`Descargando… ${n}/${f.length}`}vdl.textContent="¡Listo! Funciona sin internet"};
 }
 $("#home").onclick=home;$("#gear").onclick=settings;$("#giftb").onclick=gift;$("#trb").onclick=()=>translateView();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=$(".modal");if(m)m.remove()}});
 
 /* ---------- ARRANQUE ---------- */
-home();if(!S.opened)gift();else{celebrate();goShortcut()}
+home();if(!S.opened)gift();else{celebrate();goShortcut();setTimeout(()=>{if(!new URL(location.href).searchParams.get("ir")&&!$(".modal"))newsView()},900)}
 try{fetch("voice/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{if(j&&typeof j==="object"){VOICE=j;if(Object.keys(VOICE).length&&$("#hero")&&$("#gift").hidden)home()}}).catch(()=>{})}catch(e){}
 (async()=>{
  try{if(window.claude&&claude.use){
