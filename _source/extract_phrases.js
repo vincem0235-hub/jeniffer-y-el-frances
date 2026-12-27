@@ -13,6 +13,8 @@ window.__PH=()=>{const out=[],seen=new Set();const add=(t,c,w)=>{t=String(t||"")
  BDAYS.forEach(b=>add(b[0],"perso","Su cumpleaños (otras versiones)"));
  Object.values(SPECIAL).forEach(x=>add(x.t,"perso",x.ti));
  DAILY.forEach(d=>add(d[0],"jour","Mensajito del día"));
+ RADAR.forEach((r,i)=>add(r.s,"juegos","Radar · extracto "+(i+1)));DCOR.forEach((d,i)=>add(d.t,"juegos","Dictado de corazón · "+(i+1)));
+ Object.entries(PACKS).forEach(([k,P])=>P.p.forEach((p,j)=>p.f.forEach(f=>add(f[0],"quotidien","Antes de llamar · "+k+" "+(j+1)))));
  STORIES.forEach(st=>st.s.forEach((f,i)=>add(f[0],"histoires",st.ti+" · frase "+(i+1))));
  GSUR.forEach((g,i)=>add(g.fr,"juegos","Sorpresa de los juegos "+(i+1)));GNOS.forEach(q=>{add(q.q,"juegos","Quiz Nous deux · pregunta");add(q.o[0],"juegos","Quiz Nous deux · respuesta")});
  Object.entries(PRE).forEach(([l,x])=>{x.co.docs.forEach(d=>add(d.say,"examen","Pre-examen "+l+" · "+d.ti));add(x.pe.model,"examen","Pre-examen "+l+" · modelo escrito");add(x.po.model,"examen","Pre-examen "+l+" · modelo oral")});

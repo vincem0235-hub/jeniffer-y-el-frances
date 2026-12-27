@@ -125,6 +125,14 @@ header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top
 .band #bk{background:#fff;color:#17193a;border-color:#fff}.vday h3::first-letter{text-transform:uppercase}.vday h3{margin:18px 0 8px;font-size:17px;color:var(--mute)}.ventry{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;margin-bottom:8px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok)}
 .nsteps{margin:0 0 6px;padding-left:22px}.nsteps li{margin:0 0 12px;line-height:1.5}.nsteps li::marker{color:var(--gold,#d9bb80);font-family:var(--serif,serif);font-weight:700;font-size:1.15em}.nsteps i{color:var(--mute)}
 .bkcard{border-color:rgba(217,187,128,.45)!important;background:linear-gradient(180deg,rgba(217,187,128,.10),transparent),var(--card)!important}
+.radar{position:relative;width:120px;height:120px;margin:10px auto 14px}.radar i{position:absolute;inset:0;border:1px solid rgba(217,187,128,.45);border-radius:50%;transform:scale(.3);opacity:0}
+.radar::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--gold,#d9bb80);box-shadow:0 0 18px var(--gold,#d9bb80)}
+.radar.on i{animation:rad 1.8s ease-out infinite}.radar.on i:nth-child(2){animation-delay:.6s}.radar.on i:nth-child(3){animation-delay:1.2s}@keyframes rad{0%{transform:scale(.25);opacity:.9}100%{transform:scale(1);opacity:0}}
+.rclue{margin:6px 0;padding-left:20px}.rclue li{margin:4px 0}
+.gapline{font-family:var(--serif,serif);font-size:25px;line-height:1.9;margin:8px 0}.gap{font:inherit;font-family:var(--sans,sans-serif);font-size:19px;padding:2px 8px;margin:0 4px;border:0;border-bottom:2px solid var(--gold,#d9bb80);background:rgba(217,187,128,.08);color:var(--ink);border-radius:6px 6px 0 0;min-width:70px;max-width:100%}
+.gap.ok{border-color:var(--ok);background:var(--okbg)}.gap.near{border-color:#e6c46a}.gap.ko{border-color:var(--rosedeep,#c97692);background:var(--kobg)}
+.pkcard{border-color:rgba(157,184,255,.35)!important}.pkl{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pkl:first-of-type{border-top:0}.pkl b{display:block;font-size:18px}.pkl small{color:var(--mute);font-size:14px}.pkp{min-width:44px;width:44px;height:44px;padding:0}
+@media (prefers-reduced-motion:reduce){.radar.on i{animation:none;opacity:.5;transform:scale(.8)}}
 .wd.flash{animation:wdf 1.6s ease-out 2}@keyframes wdf{30%{box-shadow:0 0 0 3px var(--gold,#d9bb80)}}
 .ventry small{display:block;color:var(--mute);font-style:italic;margin-top:2px}.vstar{color:#e0a800;font-size:22px;line-height:1}
 .gstat{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:10px;font-size:16px}.gstat b{font-size:22px}
@@ -2296,6 +2304,8 @@ const GM=[
  {id:"oy",c:"oid",ti:"Escucha y elige",d:"Escucha la palabra (con la voz de Vincent cuando existe) y elige cómo se escribe.",st:[3,6,8],max:8},
  {id:"di",c:"oid",ti:"Dictado",d:"Escucha y escribe la palabra en francés.",st:[3,6,8],max:8},
  {id:"ha",c:"oid",ti:"Dilo en voz alta",d:"Lee la palabra en voz alta: el micrófono comprueba tu pronunciación.",st:[3,6,8],max:8},
+ {id:"ra",c:"oid",ti:"Radar de registros y acentos",d:"Escucha un extracto (estación, radio, amigos, regiones…) y adivina el contexto, el registro y la región antes de ver el texto.",st:[5,9,12],nd:1},
+ {id:"dc",c:"oid",ti:"Dictado de corazón",d:"Mensajes de Vincent y versos estilo canción: escucha y escribe las 2 o 3 palabras que faltan.",st:[6,10,13],nd:1},
  {id:"no",c:"nos",ti:"Quiz « Nous deux »",d:"Preguntas en francés sobre Vincent, tú, Boston, Bretaña y Loja.",st:[4,7,10],max:10}];
 const GBY=Object.fromEntries(GM.map(g=>[g.id,g]));
 const GLV=[["mio","Mi nivel"],["A1","Fácil"],["A2","Medio"],["B","Difícil"],["all","Todo"]];
@@ -2371,7 +2381,7 @@ function gamesView(){
   if(!m||!GBY[m[1].toLowerCase()]){$("#gdm").textContent="No encuentro el código #DUELO en ese mensaje. Pega el mensaje completo de Vincent.";return}
   G.duel={g:m[1].toLowerCase(),s:+m[2]};save();startGame(G.duel.g)};
 }
-function startGame(id){gTok++;onHeard=null;hush();const f={ah:gHang,lr:gScramble,in:gOdd,cr:gTimed,vf:gTF,ll:gRain,oy:gListen,di:gDict,ha:gSpeak,no:gUs}[id];f(GBY[id])}
+function startGame(id){gTok++;onHeard=null;hush();const f={ah:gHang,lr:gScramble,in:gOdd,cr:gTimed,vf:gTF,ll:gRain,oy:gListen,di:gDict,ha:gSpeak,no:gUs,ra:gRadar,dc:gHeart}[id];f(GBY[id])}
 function gShell(g,sub){window.scrollTo(0,0);theme("ec");const d=gS().duel&&gS().duel.g===g.id?gS().duel:null;
  app.innerHTML=`<section class="wrap sec">${back().replace("Volver","Juegos")}<span class="tag">${GCAT.find(c=>c[0]===g.c)[1]}</span><h1 style="margin-top:10px">${g.ti}</h1><p class="muted">${g.d}</p>${d?`<p class="fb ok">Duelo: Vincent hizo <b>${d.s}</b> puntos. ¡Supéralo!</p>`:""}<div class="ghud"><span>Puntos: <b id="gsc">0</b></span><span id="ginfo">${sub||""}</span></div><div id="gz"></div></section>`;
  $("#bk").onclick=gamesView;return gTok}
@@ -2387,7 +2397,7 @@ function gEnd(g,score){
  const n=gStars(g,score),msg=`¡Te reto, mon cœur! 🎮 « ${g.ti} »: hice ${score} puntos en francés. ¿Me ganas en español? Pega este mensaje en tu app. #DUELO-${g.id}-${score}`;
  $("#gz").innerHTML=`<div class="card gres"><p class="gbig">${starTxt(n)}</p><h2 style="margin:6px 0">${score} punto${score===1?"":"s"}</h2><p class="muted" style="margin:0">${rec&&old!=null?"¡Nuevo récord!":old!=null?`Tu récord: ${old}`:"Primer récord registrado."}${g.st?` · ${g.st.map((x,i)=>`${i+1}★ con ${x}`).join(", ")}`:""}</p>
   ${duel}${news.map(x=>`<div class="card" style="border-color:var(--rose);margin-top:14px"><span class="tag" style="background:var(--rose);color:#fff">¡Sorpresa de Vincent desbloqueada!</span><p class="cq" style="margin:10px 0 2px">${esc(x.fr)}</p><p class="muted" style="margin:0 0 10px">${esc(x.es)}</p><button class="play" data-sx="${esc(x.fr)}">Escuchar</button>${vBtn(x.fr)}</div>`).join("")}
-  <div class="row"><button class="btn" id="gag">Jugar otra vez</button><a class="btn2 gwa" href="${waLink(msg)}" target="_blank" rel="noopener">Retar a Vincent por WhatsApp</a><button class="btn2" id="gbk">Otros juegos</button></div></div>`;
+  <div class="row"><button class="btn" id="gag">Jugar otra vez</button>${g.nd?"":`<a class="btn2 gwa" href="${waLink(msg)}" target="_blank" rel="noopener">Retar a Vincent por WhatsApp</a>`}<button class="btn2" id="gbk">Otros juegos</button></div></div>`;
  bindV($("#gz"));$("#gz").querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>sayV(b.dataset.sx));
  $("#gag").onclick=()=>startGame(g.id);$("#gbk").onclick=gamesView;$("#gz").scrollIntoView({behavior:"smooth",block:"start"})}
 
@@ -2704,6 +2714,139 @@ function vicView(){
 }
 function vicLatest(){vicCheck();const l=S.vic.log;return l.length?l[l.length-1]:null}
 
+/* ---------- RADAR DE REGISTROS Y ACENTOS (extractos originales) ----------
+   v: voz/acento preferido · c: contexto · r: registro · g: región (si aplica) · k: pistas [palabra, explicación] */
+const RCTX=["Anuncio en una estación","Radio o noticias","Entre amigos","En el trabajo","En una tienda o restaurante","En familia o en pareja","Mensaje de voz","Administración o ceremonia"];
+const RREG=[["formal","Formal (vous, frases completas)"],["neutro","Neutro"],["familiar","Familiar (tu, palabras de la calle)"]];
+const RREGION=["Francia (general)","Bélgica","Suiza","Quebec (Canadá)","Sur de Francia","Bretaña"];
+const RADAR=[
+ {s:"Mesdames et messieurs, le train TER à destination de Rennes partira voie trois. Attention à la fermeture des portes.",es:"Señoras y señores, el tren TER con destino a Rennes saldrá de la vía tres. Atención al cierre de puertas.",c:0,r:"formal",k:[["Mesdames et messieurs","fórmula de anuncio público"],["voie trois","« vía 3 »: vocabulario de estación"]]},
+ {s:"Bonjour à tous, il est huit heures, voici le journal. Ce matin, grève dans les transports en Île-de-France.",es:"Buenos días a todos, son las ocho, aquí el noticiero. Esta mañana, huelga en los transportes de la región de París.",c:1,r:"formal",k:[["voici le journal","así empiezan las noticias en la radio"],["grève","huelga: ¡muy común en Francia!"]]},
+ {s:"Wesh, ça dit quoi ? On se capte ce soir ou t'es trop crevé ?",es:"Ey, ¿qué tal? ¿Nos vemos esta noche o estás muy cansado?",c:2,r:"familiar",k:[["Wesh","saludo de jóvenes, muy familiar"],["on se capte","« nos vemos » en jerga"],["crevé","muy cansado, familiar"]]},
+ {s:"Bonjour madame, qu'est-ce que je vous sers ? Une baguette pas trop cuite, c'est ça ?",es:"Buenos días, señora, ¿qué le sirvo? Una baguette no muy tostada, ¿verdad?",c:4,r:"formal",k:[["je vous sers","« vous » con una clienta"],["pas trop cuite","así se pide la baguette en la panadería"]]},
+ {s:"Je me permets de vous relancer concernant le devis envoyé la semaine dernière.",es:"Me permito escribirle de nuevo sobre el presupuesto enviado la semana pasada.",c:3,r:"formal",k:[["Je me permets","fórmula muy educada del trabajo"],["le devis","el presupuesto"]]},
+ {s:"Coucou ma chérie, c'est mamie ! Rappelle-moi quand tu peux, gros bisous.",es:"Hola, cariño, ¡soy la abuela! Llámame cuando puedas, besotes.",c:6,r:"familiar",k:[["Coucou","« holi », muy cariñoso"],["mamie","abuelita"],["gros bisous","despedida tierna"]]},
+ {s:"Il y avait septante personnes à la fête, c'était vraiment chouette, hein !",es:"Había setenta personas en la fiesta, ¡fue muy bonito!",c:2,r:"familiar",g:1,k:[["septante","70 en Bélgica y Suiza (en Francia: soixante-dix)"],["chouette","genial, bonito"]]},
+ {s:"Le billet coûte huitante francs, je vais faire un tour à la Coop et je reviens.",es:"El boleto cuesta ochenta francos, voy a dar una vuelta por la Coop y vuelvo.",c:4,r:"neutro",g:2,k:[["huitante","80 en una parte de Suiza (en Francia: quatre-vingts)"],["francs","el franco suizo"],["la Coop","un supermercado suizo"]]},
+ {s:"Je vais magasiner avec ma blonde, pis après on prend le char pour aller au dépanneur.",es:"Voy a ir de compras con mi novia, y después tomamos el carro para ir a la tienda de la esquina.",c:5,r:"familiar",g:3,v:"fr-CA",k:[["magasiner","ir de compras (Quebec)"],["ma blonde","mi novia (Quebec), ¡aunque no sea rubia!"],["le char","el carro (Quebec)"],["pis","« y después », familiar"]]},
+ {s:"Oh peuchère, quelle chaleur ! On se fait une pétanque avant l'apéro ?",es:"¡Ay, qué calor! ¿Jugamos una petanca antes del aperitivo?",c:2,r:"familiar",g:4,k:[["peuchère","exclamación típica de Marsella"],["pétanque","el juego de bolas del sur"]]},
+ {s:"Kenavo ! On se retrouve au fest-noz ce soir, et on finit avec une galette-saucisse.",es:"¡Adiós! Nos vemos esta noche en el fest-noz, y terminamos con una galette con salchicha.",c:2,r:"familiar",g:5,k:[["Kenavo","« adiós » en bretón"],["fest-noz","fiesta bretona de baile por la noche"],["galette-saucisse","la comida callejera bretona"]]},
+ {s:"Bonjour, je vous contacte au sujet de ma carte de séjour. Pourriez-vous me rappeler, s'il vous plaît ?",es:"Buenos días, le contacto por mi tarjeta de residencia. ¿Podría devolverme la llamada, por favor?",c:7,r:"formal",k:[["au sujet de","sobre, a propósito de: formal"],["Pourriez-vous","condicional de cortesía"]]},
+ {s:"T'inquiète, je m'occupe des courses. Tu veux que je prenne quoi pour ce soir ?",es:"No te preocupes, yo me encargo de las compras. ¿Qué quieres que compre para esta noche?",c:5,r:"familiar",k:[["T'inquiète","« no te preocupes », muy familiar"],["les courses","las compras del súper"]]},
+ {s:"Vous avez choisi ? En entrée, je vous conseille la soupe à l'oignon.",es:"¿Ya eligieron? De entrada, les recomiendo la sopa de cebolla.",c:4,r:"formal",k:[["Vous avez choisi ?","pregunta típica del mesero"],["En entrée","el primer plato del menú"]]},
+ {s:"Météo : ciel couvert sur la Bretagne avec quelques averses, puis des éclaircies l'après-midi.",es:"Clima: cielo nublado en Bretaña con algunos chubascos, y luego claros por la tarde.",c:1,r:"neutro",k:[["Météo","el pronóstico del tiempo"],["averses","chubascos"],["éclaircies","claros entre las nubes"]]},
+ {s:"T'as vu le mail du chef ? On a une réunion à quatorze heures, ça va être long…",es:"¿Viste el correo del jefe? Tenemos una reunión a las dos, va a ser largo…",c:3,r:"familiar",k:[["T'as vu","« tu as vu » dicho rápido, familiar"],["quatorze heures","en Francia la hora oficial va de 0 a 24"]]},
+ {s:"Je déclare la séance ouverte. Monsieur le maire, vous avez la parole.",es:"Declaro abierta la sesión. Señor alcalde, tiene la palabra.",c:7,r:"formal",k:[["Je déclare la séance ouverte","fórmula de ceremonia"],["Monsieur le maire","tratamiento oficial"]]},
+ {s:"Mdr, jsp, on verra demain. Bisous !",es:"Jajaja, no sé, ya veremos mañana. ¡Besos!",c:6,r:"familiar",k:[["Mdr","« mort de rire »: jajaja"],["jsp","« je sais pas »: no sé"]]},
+ {s:"Il est nonante-cinq ? Non, je rigole, il est dix heures moins cinq !",es:"¿Son las noventa y cinco? No, es broma, ¡son las diez menos cinco!",c:2,r:"familiar",g:1,k:[["nonante","90 en Bélgica y Suiza (en Francia: quatre-vingt-dix)"],["je rigole","es broma"]]},
+ {s:"Bienvenue à bord de ce vol à destination de Quito. Veuillez attacher votre ceinture.",es:"Bienvenidos a bordo de este vuelo con destino a Quito. Por favor, abróchense el cinturón.",c:0,r:"formal",k:[["Bienvenue à bord","anuncio de avión"],["Veuillez","imperativo muy educado"]]}];
+
+/* ---------- DICTADO DE CORAZÓN (mensajes de Vincent y versos originales estilo canción) ---------- */
+const DCOR=[
+ {t:"Tu me manques tellement, j'ai hâte de te serrer dans mes bras.",gaps:["manques","hâte","bras"],es:"Te extraño tanto, tengo muchas ganas de abrazarte.",e:"Nostalgia",src:"Mensaje de Vincent"},
+ {t:"Ce matin, j'ai pensé à toi en buvant mon café.",gaps:["pensé","café"],es:"Esta mañana pensé en ti tomando mi café.",e:"Ternura",src:"Mensaje de Vincent"},
+ {t:"Je suis tellement fier de toi, continue comme ça !",gaps:["fier","continue"],es:"Estoy tan orgulloso de ti, ¡sigue así!",e:"Orgullo",src:"Mensaje de Vincent"},
+ {t:"Dors bien, mon cœur, je t'embrasse très fort.",gaps:["Dors","embrasse"],es:"Duerme bien, mi corazón, te beso muy fuerte.",e:"Ternura",src:"Mensaje de Vincent"},
+ {t:"Chaque jour avec toi est un petit cadeau.",gaps:["jour","cadeau"],es:"Cada día contigo es un pequeño regalo.",e:"Alegría",src:"Mensaje de Vincent"},
+ {t:"Je compte les jours avant de te revoir.",gaps:["compte","revoir"],es:"Cuento los días para volver a verte.",e:"Nostalgia",src:"Mensaje de Vincent"},
+ {t:"Ton sourire illumine même les jours de pluie.",gaps:["sourire","pluie"],es:"Tu sonrisa ilumina incluso los días de lluvia.",e:"Amor",src:"Mensaje de Vincent"},
+ {t:"Appelle-moi quand tu rentres, je veux entendre ta voix.",gaps:["rentres","entendre","voix"],es:"Llámame cuando llegues a casa, quiero oír tu voz.",e:"Ternura",src:"Mensaje de Vincent"},
+ {t:"Tu es la plus belle chose qui me soit arrivée.",gaps:["belle","arrivée"],es:"Eres lo más bonito que me ha pasado.",e:"Amor",src:"Mensaje de Vincent"},
+ {t:"On va construire une vie magnifique ensemble.",gaps:["construire","ensemble"],es:"Vamos a construir una vida maravillosa juntos.",e:"Esperanza",src:"Mensaje de Vincent"},
+ {t:"Sous le ciel de Bretagne, je chante ton prénom.",gaps:["ciel","chante","prénom"],es:"Bajo el cielo de Bretaña, canto tu nombre.",e:"Amor",src:"Verso estilo canción"},
+ {t:"Entre Loja et Guichen, il n'y a qu'un battement de cœur.",gaps:["battement","cœur"],es:"Entre Loja y Guichen solo hay un latido del corazón.",e:"Amor",src:"Verso estilo canción"},
+ {t:"Danse avec moi jusqu'au lever du soleil.",gaps:["Danse","soleil"],es:"Baila conmigo hasta el amanecer.",e:"Alegría",src:"Verso estilo canción"},
+ {t:"Mon amour voyage plus vite que les avions.",gaps:["voyage","avions"],es:"Mi amor viaja más rápido que los aviones.",e:"Esperanza",src:"Verso estilo canción"},
+ {t:"La mer de Bretagne murmure ton nom chaque soir.",gaps:["murmure","soir"],es:"El mar de Bretaña susurra tu nombre cada noche.",e:"Nostalgia",src:"Verso estilo canción"},
+ {t:"Je t'aimerai encore quand les étoiles seront fatiguées.",gaps:["aimerai","étoiles"],es:"Te seguiré amando cuando las estrellas estén cansadas.",e:"Amor",src:"Verso estilo canción"},
+ {t:"Un café, un baiser, et la journée peut commencer.",gaps:["baiser","commencer"],es:"Un café, un beso, y el día puede empezar.",e:"Alegría",src:"Verso estilo canción"},
+ {t:"Même loin de toi, je garde ta lumière au fond de moi.",gaps:["loin","lumière"],es:"Incluso lejos de ti, guardo tu luz dentro de mí.",e:"Nostalgia",src:"Verso estilo canción"}];
+
+/* ---------- ANTES DE LLAMAR A VINCENT: 3 frases según la hora ---------- */
+const PACKS={
+ manana:{ti:"esta mañana",p:[
+  {f:[["Bien dormi ?","¿Dormiste bien?"],["Je suis encore à moitié endormie.","Todavía estoy medio dormida."],["Je file, je suis en retard !","¡Me voy volando, llego tarde!"]],n:"En Francia el desayuno es dulce: café, pan con mantequilla y mermelada, y croissants sobre todo el fin de semana."},
+  {f:[["Tu as des projets aujourd'hui ?","¿Tienes planes hoy?"],["Je commence à neuf heures.","Empiezo a las nueve."],["Passe une bonne journée !","¡Que tengas un buen día!"]],n:"Al salir de una tienda por la mañana se dice « Bonne journée ! ». Después de las 16 h se dice « Bonne fin de journée ! »."},
+  {f:[["Il fait froid ce matin, couvre-toi bien.","Hace frío esta mañana, abrígate bien."],["J'ai besoin d'un café d'abord.","Primero necesito un café."],["On s'appelle ce soir ?","¿Hablamos esta noche?"]],n:"En el trabajo, muchos franceses se saludan con la bise o un apretón de manos cada mañana, ¡a todos los colegas!"},
+  {f:[["Il pleut encore, comme d'habitude en Bretagne !","¡Otra vez llueve, como siempre en Bretaña!"],["Le bus est en retard.","El bus está retrasado."],["J'ai rêvé de toi.","Soñé contigo."]],n:"Los bretones bromean con la lluvia: « En Bretagne, il fait beau plusieurs fois par jour » (en Bretaña hace buen tiempo varias veces al día… ¡entre dos chubascos!)."},
+  {f:[["Je prends mon petit-déjeuner.","Estoy desayunando."],["Tu veux un thé ou un café ?","¿Quieres un té o un café?"],["À tout à l'heure !","¡Hasta luego!"]],n:"« À tout à l'heure » = nos vemos más tarde el mismo día. « À plus tard » o « À plus » es más vago."}]},
+ mediodia:{ti:"el mediodía",p:[
+  {f:[["Tu as mangé quoi à midi ?","¿Qué comiste al mediodía?"],["Je suis en pause déjeuner.","Estoy en mi pausa del almuerzo."],["C'était délicieux !","¡Estaba delicioso!"]],n:"En Francia se almuerza entre las 12 y las 14 h. Muchas tiendas pequeñas cierran a esa hora."},
+  {f:[["On mange ensemble ?","¿Comemos juntos?"],["Je prends le menu du jour.","Pido el menú del día."],["L'addition, s'il vous plaît.","La cuenta, por favor."]],n:"El « menu du jour » suele ser entrada + plato + postre. El agua en jarra (« une carafe d'eau ») es gratis."},
+  {f:[["J'ai une faim de loup !","¡Tengo un hambre de lobo!"],["Je n'ai pas le temps, je mange un sandwich.","No tengo tiempo, como un sándwich."],["Bon appétit !","¡Buen provecho!"]],n:"« Avoir une faim de loup » = tener muchísima hambre. El sándwich francés clásico: el « jambon-beurre »."},
+  {f:[["Il fait beau, je mange dehors.","Hace buen tiempo, como afuera."],["Tu es où, là ?","¿Dónde estás ahora?"],["Je te rappelle dans cinq minutes.","Te llamo en cinco minutos."]],n:"Con el primer rayo de sol, los franceses llenan las terrazas de los cafés, ¡aunque haga frío!"},
+  {f:[["La boulangerie est fermée entre midi et deux.","La panadería cierra entre las doce y las dos."],["Je vais faire une petite sieste.","Voy a dormir una pequeña siesta."],["Tu me manques déjà.","Ya te extraño."]],n:"« Entre midi et deux » es una expresión muy francesa para hablar de la pausa del almuerzo."}]},
+ tarde:{ti:"esta tarde",p:[
+  {f:[["Ta journée se passe bien ?","¿Va bien tu día?"],["Je sors du travail à dix-huit heures.","Salgo del trabajo a las seis."],["Je suis crevée.","Estoy agotada."]],n:"« Crevé(e) » es familiar: muy cansado. Con alguien de confianza está perfecto; en el trabajo mejor « fatigué(e) »."},
+  {f:[["On prend l'apéro ce soir ?","¿Tomamos el aperitivo esta noche?"],["Je passe à la boulangerie en rentrant.","Paso por la panadería al volver."],["Qu'est-ce qu'on mange ce soir ?","¿Qué comemos esta noche?"]],n:"El apéro es sagrado: hacia las 18-19 h, una bebida con algo para picar, antes de cenar."},
+  {f:[["Il y a des bouchons sur la route.","Hay embotellamientos en la carretera."],["J'arrive dans vingt minutes.","Llego en veinte minutos."],["Tu peux m'envoyer un message ?","¿Me puedes mandar un mensaje?"]],n:"« Les bouchons » = los embotellamientos. ¡Y también los corchos de las botellas!"},
+  {f:[["Je fais les courses, tu as besoin de quelque chose ?","Estoy haciendo las compras, ¿necesitas algo?"],["Il n'y a plus de lait.","Ya no hay leche."],["Je m'en occupe.","Yo me encargo."]],n:"El domingo casi todos los supermercados cierran por la tarde, y muchos todo el día: mejor hacer las compras el sábado."},
+  {f:[["Le goûter, c'est sacré !","¡La merienda es sagrada!"],["Je prends un café avec une amie.","Tomo un café con una amiga."],["On se voit ce week-end ?","¿Nos vemos este fin de semana?"]],n:"El « goûter » es la merienda de las 16 h: pan con chocolate, galletas… ¡no solo para los niños!"}]},
+ noche:{ti:"esta noche",p:[
+  {f:[["Comment s'est passée ta journée ?","¿Cómo te fue el día?"],["J'ai plein de choses à te raconter.","Tengo muchas cosas que contarte."],["Bonne nuit, fais de beaux rêves.","Buenas noches, que sueñes bonito."]],n:"En Francia se cena hacia las 19:30-20:30, bastante más temprano que en España."},
+  {f:[["On regarde un film ce soir ?","¿Vemos una película esta noche?"],["Je suis fatiguée, je vais me coucher.","Estoy cansada, me voy a acostar."],["Dors bien, mon cœur.","Duerme bien, mi corazón."]],n:"« Se coucher » = acostarse. « Dormir » = dormir. « Je vais me coucher » es lo que se dice al irse a la cama."},
+  {f:[["Tu me manques ce soir.","Te extraño esta noche."],["J'ai hâte de te voir.","Tengo muchas ganas de verte."],["Je t'embrasse.","Te mando un beso."]],n:"« Je t'embrasse » se usa para terminar llamadas y mensajes con familia y pareja: es un beso cariñoso, no literal."},
+  {f:[["Il est tard chez toi, non ?","Es tarde donde estás, ¿no?"],["Je t'appelle demain matin.","Te llamo mañana por la mañana."],["Je pense fort à toi.","Pienso mucho en ti."]],n:"En invierno, Guichen va 6 horas adelante de Loja (7 en verano): cuando tú cenas, Vincent ya está durmiendo."},
+  {f:[["On dîne à quelle heure ?","¿A qué hora cenamos?"],["Je mets la table.","Pongo la mesa."],["C'était une bonne journée.","Fue un buen día."]],n:"En la mesa francesa, el pan se pone directamente sobre el mantel, al lado del plato, ¡no en un plato!"}]}};
+
+/* ---------- voz con acento regional cuando el teléfono la tiene (iPhone y Android) ---------- */
+function sayAcc(t,code){hush();if(hasV(t))return playV(t);
+ try{if(code&&window.speechSynthesis){const vs=speechSynthesis.getVoices(),v=vs.find(x=>(x.lang||"").replace("_","-").toLowerCase().startsWith(code.toLowerCase()));
+  if(v)return new Promise(res=>{const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=S.slow?.8:.95;const k=setTimeout(res,2500+t.length*120);u.onend=u.onerror=()=>{clearTimeout(k);res()};speechSynthesis.speak(u)})}}catch(e){}
+ return say(t,"fr").catch(()=>{})}
+const hasAcc=code=>{try{return !!(window.speechSynthesis&&speechSynthesis.getVoices().some(x=>(x.lang||"").replace("_","-").toLowerCase().startsWith(code.toLowerCase())))}catch(e){return false}};
+
+/* ---------- Radar de registros y acentos ---------- */
+function gRadar(g){const t=gShell(g,"");const items=shuf(RADAR).slice(0,6);let k=0,score=0;
+ const next=()=>{if(!gAlive(t))return;if(k>=items.length)return gEnd(g,score);const it=items[k];gSet(score,`Extracto ${k+1} de ${items.length}`);
+  const qs=[{q:"¿Dónde o en qué situación se escucha?",o:shuf([RCTX[it.c],...shuf(RCTX.filter((x,i)=>i!==it.c)).slice(0,3)]),a:RCTX[it.c]},
+   {q:"¿Qué registro es?",o:RREG.map(r=>r[1]),a:RREG.find(r=>r[0]===it.r)[1]}];
+  if(it.g!=null)qs.push({q:"¿De dónde es esta manera de hablar?",o:shuf([RREGION[it.g],...shuf(RREGION.filter((x,i)=>i!==it.g)).slice(0,3)]),a:RREGION[it.g]});
+  let qi=0;const acc=it.v&&hasAcc(it.v);
+  const head=`<div class="card"><p class="muted" style="margin:0 0 6px">Escucha sin leer: ¿quién habla, dónde y cómo?</p><div class="radar"><i></i><i></i><i></i></div><div class="row" style="justify-content:center;margin:0 0 6px"><button class="btn" id="rpl">Escuchar el extracto</button><button class="btn2" id="rsl">Más lento</button></div>${it.v&&!acc?`<p class="muted" style="font-size:13px;text-align:center;margin:0">Tu teléfono no tiene voz con este acento: fíjate en las palabras.</p>`:""}<div id="rq"></div></div>`;
+  $("#gz").innerHTML=head;const play=sl=>{const r=$(".radar");if(r)r.classList.add("on");const p=sl?say(it.s,"fr",.7).catch(()=>{}):sayAcc(it.s,it.v);Promise.resolve(p).then(()=>{const r=$(".radar");if(r)r.classList.remove("on")})};
+  $("#rpl").onclick=()=>play(false);$("#rsl").onclick=()=>play(true);play(false);
+  const ask=()=>{const q=qs[qi];$("#rq").innerHTML=`<p class="q" style="margin-top:14px">${esc(q.q)} <span class="muted" style="font-size:15px">(${qi+1}/${qs.length})</span></p><div id="ro"></div><div id="rf"></div>`;
+   gOpts($("#ro"),q.o,q.a,ok=>{if(ok){score++;gSet(score)}qi++;
+    $("#rf").innerHTML=`<div class="row"><button class="btn" id="rnx">${qi<qs.length?"Siguiente pregunta":"Ver la transcripción"}</button></div>`;$("#rnx").onclick=()=>qi<qs.length?ask():reveal()})};
+  const reveal=()=>{$("#rq").innerHTML=`<div class="fb ok" style="margin-top:14px"><p class="stfr" style="font-size:21px;margin:0 0 6px">${esc(it.s)}</p><p class="muted" style="margin:0 0 10px">${esc(it.es)}</p><b>Las pistas:</b><ul class="rclue">${it.k.map(c=>`<li><b>${esc(c[0])}</b>: ${esc(c[1])}</li>`).join("")}</ul><p style="margin:6px 0 0">${esc(RCTX[it.c])} · ${esc(RREG.find(r=>r[0]===it.r)[1])}${it.g!=null?" · "+esc(RREGION[it.g]):""}</p></div><div class="row"><button class="play" id="rag">Escuchar otra vez</button>${vBtn(it.s)}<button class="btn" id="rnx2">${k+1<items.length?"Siguiente extracto":"Ver resultado"}</button></div>`;
+   bindV($("#rq"));$("#rag").onclick=()=>play(false);$("#rnx2").onclick=()=>{k++;next()}};
+  ask()};next()}
+
+/* ---------- Dictado de corazón ---------- */
+function gHeart(g){const t=gShell(g,"");const items=shuf(DCOR).slice(0,6);let k=0,score=0;
+ const next=()=>{if(!gAlive(t))return;if(k>=items.length)return gEnd(g,score);const it=items[k];gSet(score,`Frase ${k+1} de ${items.length}`);
+  let html=esc(it.t);const used=[];it.gaps.forEach((w,i)=>{const re=new RegExp("(^|[^\\p{L}])("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![\\p{L}])","u");html=html.replace(re,(m,a)=>`${a}<input class="gap" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" size="${Math.max(4,w.length)}" aria-label="Palabra ${i+1}">`)});
+  $("#gz").innerHTML=`<div class="card"><span class="tag">${esc(it.src)} · ${esc(it.e)}</span><p class="muted" style="margin:10px 0 6px">Escucha y escribe las ${it.gaps.length} palabras que faltan.</p><div class="row" style="margin:0 0 12px"><button class="btn" id="hpl">Escuchar</button><button class="btn2" id="hsl">Más lento</button>${hasV(it.t)?`<span class="muted" style="font-size:14px">Voz de Vincent</span>`:""}</div><p class="gapline">${html}</p><div class="row"><button class="btn" id="hck">Comprobar</button><button class="btn2" id="hhi">Ver la traducción</button></div><div id="hfb"></div></div>`;
+  const play=sl=>sl&&!hasV(it.t)?say(it.t,"fr",.7).catch(()=>{}):sayV(it.t);$("#hpl").onclick=()=>play(false);$("#hsl").onclick=()=>play(true);play(false);
+  $("#hhi").onclick=()=>{$("#hhi").outerHTML=`<span class="muted">${esc(it.es)}</span>`};
+  const ins=[...app.querySelectorAll(".gap")];if(ins[0])ins[0].focus();ins.forEach((x,i)=>x.onkeydown=e=>{if(e.key==="Enter"){if(ins[i+1])ins[i+1].focus();else check()}});
+  const check=()=>{let got=0;ins.forEach(x=>{const w=it.gaps[+x.dataset.i],a=low(x.value),b=low(w),ok=a===b,near=!ok&&stripA(a)===stripA(b);if(ok||near)got++;x.classList.add(ok?"ok":near?"near":"ko");x.disabled=true;if(!ok)x.value=w});
+   score+=got;gSet(score);$("#hck").remove();
+   $("#hfb").innerHTML=`<div class="fb ${got===ins.length?"ok":"ko"}" style="margin-top:12px"><b>${got===ins.length?"¡Perfecto, lo sentiste todo!":got?"¡Casi!":"¡Escúchala otra vez!"}</b> ${got}/${ins.length} palabras. <span class="muted">${esc(it.es)}</span></div><div class="row"><button class="play" id="hag">Escuchar otra vez</button><button class="btn" id="hnx">${k+1<items.length?"Siguiente frase":"Ver resultado"}</button></div>`;
+   $("#hag").onclick=()=>play(false);$("#hnx").onclick=()=>{k++;next()}};
+  $("#hck").onclick=check};next()}
+
+/* ---------- Antes de llamar a Vincent: 3 frases según la hora ---------- */
+function slotNow(d){const h=(d||new Date()).getHours();return h>=5&&h<11?"manana":h>=11&&h<15?"mediodia":h>=15&&h<19?"tarde":"noche"}
+function packNow(){const sl=slotNow(),P=PACKS[sl],n=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);return {sl,P,pk:P.p[n%P.p.length],key:dayStr()+"-"+sl}}
+function guichenNow(){try{const t=new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}),h=+new Date().toLocaleString("en-GB",{hour:"2-digit",hour12:false,timeZone:"Europe/Paris"});
+ return {t,msg:h<6?"Vincent está durmiendo: mejor un mensaje para cuando despierte.":h<9?"Vincent se está despertando.":h<18?"Vincent está en su día.":h<22?"Vincent está terminando su día.":"Ya es de noche en Guichen."}}catch(e){return null}}
+function packCard(){const {P,pk,key}=packNow(),g=guichenNow(),done=S.packs&&S.packs[key];
+ return `<section class="wrap sec" style="padding-bottom:0"><div class="card pkcard"><span class="tag">Antes de llamar a Vincent</span><h3 style="margin:10px 0 4px">3 frases para ${esc(P.ti)}</h3>${g?`<p class="muted" style="margin:0 0 10px;font-size:14px">En Guichen son las ${esc(g.t)}. ${esc(g.msg)}</p>`:""}
+  ${pk.f.map(([fr,es],i)=>`<div class="pkl"><button class="play pkp" data-pk="${i}" aria-label="Escuchar">▶</button><div><b>${esc(fr)}</b><small>${esc(es)}</small></div></div>`).join("")}
+  <div class="row"><button class="${done?"btn2":"btn"}" id="pkgo">${done?"Practicar otra vez ✓":"Practicar (1 minuto)"}</button></div></div></section>`}
+function bindPackCard(){const c=$(".pkcard");if(!c)return;const {pk}=packNow();c.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>sayV(pk.f[+b.dataset.pk][0]));$("#pkgo").onclick=packPractice}
+function packPractice(){hush();gTok++;window.scrollTo(0,0);const {P,pk,key}=packNow();let i=0,good=0;const tok=gTok;
+ app.innerHTML=`<section class="wrap sec">${back()}<span class="tag">Antes de llamar a Vincent</span><h1 style="margin-top:10px">3 frases para ${esc(P.ti)}</h1><p class="muted">Escucha, repite en voz alta y comprueba que lo entiendes. Luego úsalas hoy con Vincent.</p><div id="pkz"></div></section>`;bindBack();
+ const step=()=>{if(tok!==gTok)return;if(i>=pk.f.length)return fin();const [fr,es]=pk.f[i],others=shuf(Object.values(PACKS).flatMap(x=>x.p.flatMap(p=>p.f)).filter(x=>x[0]!==fr)).slice(0,3).map(x=>x[1]);
+  $("#pkz").innerHTML=`<div class="card"><p class="muted" style="margin:0">Frase ${i+1} de 3</p><p class="stfr" style="margin:8px 0 12px">${esc(fr)}</p><div class="row" style="margin:0 0 6px"><button class="btn" id="pkl">Escuchar</button><button class="btn2" id="pks">Más lento</button>${vBtn(fr)}</div><p class="muted" style="margin:6px 0 0">Repítela en voz alta dos veces. ¿Qué significa?</p><div id="pko" style="margin-top:10px"></div><div id="pkf"></div></div>`;
+  bindV($("#pkz"));$("#pkl").onclick=()=>sayV(fr);$("#pks").onclick=()=>say(fr,"fr",.7).catch(()=>{});sayV(fr);
+  gOpts($("#pko"),shuf([es,...others]),es,ok=>{if(ok)good++;$("#pkf").innerHTML=`<div class="row"><button class="btn" id="pkn">${i<2?"Siguiente frase":"Terminar"}</button></div>`;$("#pkn").onclick=()=>{i++;step()}})};
+ const fin=()=>{S.packs=S.packs||{};S.packs[key]=true;const ks=Object.keys(S.packs).sort();if(ks.length>120)ks.slice(0,ks.length-120).forEach(k=>delete S.packs[k]);try{addMinutes(1)}catch(e){}save();try{chips()}catch(e){}
+  $("#pkz").innerHTML=`<div class="card"><h2 style="margin:0 0 6px">${good===3?"¡Lista para llamar a Vincent!":"¡Bien! Repásalas una vez más."}</h2><p class="muted">${good}/3 · Para entender mejor la vida en Francia:</p><div class="note">${esc(pk.n)}</div>${pk.f.map(([fr,es])=>`<p style="margin:8px 0"><b>${esc(fr)}</b><br><span class="muted">${esc(es)}</span></p>`).join("")}<div class="row"><button class="btn" id="pkh">Volver al inicio</button></div></div>`;$("#pkh").onclick=home};
+ step()}
+
 /* ---------- GUARDAR / RECUPERAR MI PROGRESO (sin cuenta: un código que ella guarda) ---------- */
 const b64e=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -2821,6 +2964,7 @@ function home(){
    </div></div>
   </div></section>
   ${backupCard()}
+  ${packCard()}
   ${todayCards()}
   <section class="wrap sec" style="padding-bottom:0"><div class="card" style="border-color:var(--rose)"><span class="tag" style="background:var(--rose);color:#fff">Mensajito del día de Vincent</span><p class="cq" style="margin:10px 0 2px">${esc(dailyMsg().t)}</p><p class="muted" style="margin:0 0 10px">${esc(dailyMsg().es)}</p><button class="play" data-say="${esc(dailyMsg().t)}">Escuchar</button></div></section>
   <section class="wrap sec" style="padding-bottom:0"><div class="card tbox"><h2 style="margin:0 0 6px">Dile algo a Vincent en francés</h2><p class="muted" style="margin:0 0 10px">Escribe en español lo que le quieres decir: te doy la traducción, la explicación y otras maneras de decirlo.</p><div class="row" style="margin:0"><input class="inp" id="hq" placeholder="Ej.: Te extraño mucho" style="flex:1 1 240px"><button class="btn" id="hgo">Traducir</button></div></div></section>
@@ -2840,7 +2984,7 @@ function home(){
   </section>`;
  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(LBY[b.dataset.l]));
  mountHero();bindExRows();bindPreRows();
- $("#rv").onclick=review;$("#tc").onclick=carnet;$("#tm").onclick=gamesView;$("#tst").onclick=storiesView;$("#tvi").onclick=vicView;save();wodFlash();bindBackupCard();$("#tl").onclick=lettersView;$("#tf").onclick=calView;
+ $("#rv").onclick=review;$("#tc").onclick=carnet;$("#tm").onclick=gamesView;$("#tst").onclick=storiesView;$("#tvi").onclick=vicView;save();wodFlash();bindBackupCard();bindPackCard();$("#tl").onclick=lettersView;$("#tf").onclick=calView;
  const hgo=()=>translateView($("#hq").value.trim());$("#hgo").onclick=hgo;$("#hq").onkeydown=e=>{if(e.key==="Enter")hgo()};app.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>eventView(b.dataset.ev));bindNote();
  const mt=$("#mt");if(mt)mt.onclick=miniTest;
 }
